@@ -1,0 +1,43 @@
+/* Neon Dumpling Grand Prix page shell: the game is one 1280x720 canvas,
+   letterboxed on a deep night-market backdrop. No web fonts, no images. */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: radial-gradient(1200px 700px at 50% 18%, #2b1150 0%, #150826 55%, #07030f 100%);
+  color: #ffe9f4;
+  font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+}
+
+#stage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px 12px 12px;
+}
+
+#game {
+  width: min(1280px, 97vw);
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border-radius: 14px;
+  border: 2px solid #ff4fa3;
+  box-shadow: 0 0 0 4px rgba(64, 224, 255, 0.25), 0 18px 60px rgba(0, 0, 0, 0.65),
+    0 0 42px rgba(255, 79, 163, 0.45);
+  background: #12062b;
+  cursor: pointer;
+}
+
+#hint {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: #cdbcf5;
+  text-align: center;
+}
