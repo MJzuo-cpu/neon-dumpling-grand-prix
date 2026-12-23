@@ -1,5 +1,11 @@
 # Neon Dumpling Grand Prix
 
+[![make.fun kart racer bounty](https://make.fun/badge/best-kart-racer-game-20261222-1600.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600)
+[![rank](https://make.fun/badge/best-kart-racer-game-20261222-1600/miaojie-zuo/neon-dumpling-grand-prix/rank.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600)
+[![reward](https://make.fun/badge/best-kart-racer-game-20261222-1600/miaojie-zuo/neon-dumpling-grand-prix/reward.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600)
+
+Entered in the [make.fun best kart racer game bounty](https://make.fun/bounty/best-kart-racer-game-20261222-1600).
+
 **Drift to fill the spice meter — then breathe fire.** A complete kart racer
 in the browser: 3 neon night-market circuits (each also in reverse), 8 named
 racers, 3 laps, item boxes, a cup mode, and one very rude hairpin.
