@@ -907,7 +907,7 @@ export class Renderer {
     ctx.fillText(`${player.position}${suffix}`, VIEW_W - 158, 56);
     ctx.fillStyle = '#cdbcf5';
     ctx.font = '800 21px "Trebuchet MS", Verdana, sans-serif';
-    ctx.fillText('of 8 RACERS', VIEW_W - 129, 96);
+    ctx.fillText('of 16 RACERS', VIEW_W - 129, 96);
     if (state.positionFlash > 0) {
       ctx.fillStyle = state.positionDelta > 0 ? '#37d67a' : '#ff5d5d';
       ctx.font = '900 30px "Trebuchet MS", Verdana, sans-serif';

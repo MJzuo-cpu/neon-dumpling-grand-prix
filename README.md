@@ -7,8 +7,9 @@
 Entered in the [make.fun best kart racer game bounty](https://make.fun/bounty/best-kart-racer-game-20261222-1600).
 
 **Drift to fill the spice meter — then breathe fire.** A complete kart racer
-in the browser: 3 neon night-market circuits (each also in reverse), 8 named
-racers, 3 laps, item boxes, a cup mode, and one very rude hairpin.
+in the browser: 20 neon night-market circuits ×2 directions = 40 layouts,
+16 named racers, 128 named corners, 3 laps, item boxes, a 20-round cup,
+120 layout medals to collect, and one very rude hairpin.
 
 ![cover](screenshots/1-cover-race.jpg)
 
@@ -29,17 +30,20 @@ canvas, and every sound is synthesised with WebAudio.
 
 ## The race
 
-- **8 racers with personalities** — MOMO the pleat perfectionist, CHILI of
-  Scoville royalty, VINEGAR who drops slicks out of spite, and friends. They
+- **16 racers with personalities** — MOMO the pleat perfectionist, CHILI of
+  Scoville royalty, VINEGAR who drops slicks out of spite, STEAMER the final
+  boss of brunch, and friends. They
   take racing lines, dodge slicks, use items, and rubber-band just enough to
   keep the pack honest.
 - **6 items** from glowing ? boxes, weighted by position so comebacks are
   real: Chili Boost, Bubble Shield, Vinegar Slick, Scallion Magnet, Lantern
   Rocket, Triple Steamer.
 - **Golden dumplings** on the racing line charge your spice meter.
-- **3 circuits** — Dumpling Night Market, Bubble Tea Harbor, Lantern
-  Festival GP — each with named corners, hills, esses and a hairpin, plus a
-  reverse layout and a **Dumpling Cup** points championship across all three.
+- **20 circuits** — Dumpling Night Market, Bubble Tea Harbor, Lantern
+  Festival GP, Sichuan Pepper Ridge, Grand Steamer Finale and fifteen more,
+  each with named corners, hills, esses and a hairpin, plus a reverse layout
+  (40 in all), a **20-round Dumpling Cup** points championship across every
+  circuit, and gold/silver/bronze medals on all 40 layouts (120 to collect).
 - Live position, lap counter and best lap, minimap with the whole field,
   speedometer, item slot, countdown grid start, podium and full
   classification at the finish.

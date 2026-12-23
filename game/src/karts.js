@@ -1,4 +1,4 @@
-// The eight racers of the Neon Dumpling Grand Prix and the procedural
+// The sixteen racers of the Neon Dumpling Grand Prix and the procedural
 // rear-view kart sprites they drive. Every kart is painted once onto an
 // offscreen canvas (body, wheels, driver, spoiler, exhausts) so the race
 // renderer only ever blits images - no per-frame path work, no shadowBlur.
@@ -12,6 +12,14 @@ export const RACERS = [
   { name: 'SCALLION',   title: 'Green Lightning',       body: '#37d67a', trim: '#eaffea', helmet: '#0d5c2e', skill: 0.97,  aggression: 0.7 },
   { name: 'VINEGAR',    title: 'Sour Grapes, Fast Kart', body: '#3a3f8f', trim: '#ffd94d', helmet: '#14173d', skill: 0.955, aggression: 0.9 },
   { name: 'LANTERN',    title: 'Festival Favourite',    body: '#ff9f2e', trim: '#c2185b', helmet: '#fff0d6', skill: 0.98,  aggression: 0.55 },
+  { name: 'WONTON',     title: 'Folded And Fearless',   body: '#ffd1dc', trim: '#8c2b5e', helmet: '#fff7fa', skill: 0.972, aggression: 0.65 },
+  { name: 'GINGER',     title: 'Warm Spice, Cold Eyes', body: '#e8a06a', trim: '#5c2e0d', helmet: '#fff0d6', skill: 0.968, aggression: 0.75 },
+  { name: 'SESAME',     title: 'Small Seed, Big Apex',  body: '#f5e6c8', trim: '#3a2c14', helmet: '#ffffff', skill: 0.96,  aggression: 0.45 },
+  { name: 'SHRIMP',     title: 'Pink And Relentless',   body: '#ff8fab', trim: '#7a1030', helmet: '#ffe3ec', skill: 0.982, aggression: 0.85 },
+  { name: 'TOFU',       title: 'Soft Outside, Steel Inside', body: '#f8f4e8', trim: '#40b8a8', helmet: '#e8fff8', skill: 0.958, aggression: 0.35 },
+  { name: 'ANISE',      title: 'Eight Points Of Doom',  body: '#8c5a2b', trim: '#ffd94d', helmet: '#3a1e08', skill: 0.976, aggression: 0.7 },
+  { name: 'CABBAGE',    title: 'Heart Of The Pack',     body: '#7ac74f', trim: '#1e4416', helmet: '#eaffd6', skill: 0.962, aggression: 0.5 },
+  { name: 'STEAMER',    title: 'The Final Boss Of Brunch', body: '#c8b088', trim: '#ff4fa3', helmet: '#fff3d6', skill: 0.988, aggression: 0.95 },
 ];
 
 function roundedRect(ctx, x, y, w, h, r) {

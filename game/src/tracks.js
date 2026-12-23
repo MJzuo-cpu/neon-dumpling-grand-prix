@@ -3,8 +3,11 @@
 // A track is a closed loop of road segments. Each segment knows its curve
 // (how hard the road bends), its height (hills), its colours, and the
 // roadside sprites, item boxes and golden dumplings that sit on it.
-// Three named circuits plus a reverse toggle give six layouts; the cup
-// mode strings the three forward layouts together.
+// Twenty named circuits plus a reverse toggle give forty layouts; the
+// Dumpling Cup strings all twenty forward circuits into a 20-round
+// championship. Three circuits are hand-built below; seventeen more are
+// generated from seeded recipes (same builders, deterministic per seed),
+// each with seven named corners, its own neon theme and billboard.
 
 export const SEGMENT_LENGTH = 200;
 export const RUMBLE_LENGTH = 3;
@@ -177,6 +180,80 @@ function buildLanternFestival() {
   return s;
 }
 
+// ---- procedural circuits 4-20 -------------------------------------------
+// Each recipe is a seeded sequence of the same section builders the three
+// hand-made circuits use, so every generated layout is a real drivable
+// loop with hills, esses and a hairpin, never a reskin of another track.
+
+const GENERATED = [
+  ['sichuan-pepper-ridge', 'Sichuan Pepper Ridge', 'Numbing climbs, tingling descents', 'PEPPER GP'],
+  ['soy-sauce-docks', 'Soy Sauce Docks', 'Dark water, darker apexes', 'SOY DOCKS'],
+  ['ginger-alley', 'Ginger Alley Circuit', 'Narrow, warm and spiteful', 'GINGER GP'],
+  ['sesame-boulevard', 'Sesame Boulevard', 'A thousand seeds, one racing line', 'SESAME GP'],
+  ['wonton-wharf', 'Wonton Wharf', 'Folded corners on the waterfront', 'WONTON GP'],
+  ['chive-fields', 'Chive Fields GP', 'Green straights, greener envy', 'CHIVE GP'],
+  ['mushroom-grove', 'Mushroom Grove', 'Umbrellas up, elbows out', 'SHROOM GP'],
+  ['black-vinegar-bends', 'Black Vinegar Bends', 'Sour switchbacks, sweet exits', 'VINEGAR GP'],
+  ['star-anise-spiral', 'Star Anise Spiral', 'Eight points, zero patience', 'ANISE GP'],
+  ['cinnamon-ember-run', 'Cinnamon Ember Run', 'Warm spice, hot brakes', 'EMBER GP'],
+  ['tofu-skin-terraces', 'Tofu Skin Terraces', 'Layered hills, layered trouble', 'TOFU GP'],
+  ['pork-belly-promenade', 'Pork Belly Promenade', 'Rich corners, richer rewards', 'BELLY GP'],
+  ['shrimp-harbor-lights', 'Shrimp Harbor Lights', 'Pink neon over black water', 'SHRIMP GP'],
+  ['cabbage-heart-valley', 'Cabbage Heart Valley', 'Tight heart, wide-open valley', 'CABBAGE GP'],
+  ['garlic-chive-summit', 'Garlic Chive Summit', 'The climb nobody asked for', 'SUMMIT GP'],
+  ['white-pepper-flats', 'White Pepper Flats', 'Flat out, then flat wrong', 'PEPPER FLATS'],
+  ['grand-steamer-finale', 'Grand Steamer Finale', 'Twenty tiers of steam and glory', 'STEAMER GP'],
+];
+
+const CORNER_WORDS = ['Steamer', 'Chili', 'Lantern', 'Pearl', 'Ember', 'Vinegar', 'Sesame', 'Ginger', 'Moon', 'Harbor', 'Pepper', 'Noodle', 'Tofu', 'Anise', 'Shrimp', 'Cabbage', 'Garlic', 'Bamboo', 'Jade', 'Phoenix'];
+const CORNER_KINDS = ['Hairpin', 'Esses', 'Climb', 'Bend', 'Gate', 'Drop', 'Sweep'];
+
+const THEME_PALETTES = [
+  { sky: ['#1a0533', '#4a1160', '#8c2b5e'], fog: 'rgba(64,16,84,', roadLight: '#4a4066', roadDark: '#403858', grassLight: '#1c123e', grassDark: '#160e32', rumbleLight: '#ff4fa3', lane: '#40e0ff' },
+  { sky: ['#03182e', '#0a3350', '#0f5e66'], fog: 'rgba(8,44,72,', roadLight: '#2c3a4e', roadDark: '#263244', grassLight: '#0c2836', grassDark: '#09202c', rumbleLight: '#2ee6c8', lane: '#ffd94d' },
+  { sky: ['#20042c', '#52104a', '#93304a'], fog: 'rgba(80,20,70,', roadLight: '#44334e', roadDark: '#3a2c44', grassLight: '#26123a', grassDark: '#1e0e30', rumbleLight: '#ffb03a', lane: '#ff7ab8' },
+  { sky: ['#0a1a08', '#1e4416', '#3f6e22'], fog: 'rgba(24,58,18,', roadLight: '#3c4438', roadDark: '#343c30', grassLight: '#14260e', grassDark: '#0f1e0a', rumbleLight: '#a8e63a', lane: '#ffe94d' },
+  { sky: ['#26060a', '#5c1020', '#96402a'], fog: 'rgba(84,18,28,', roadLight: '#4e3638', roadDark: '#442e30', grassLight: '#2a1014', grassDark: '#220c10', rumbleLight: '#ff6a3a', lane: '#ffd94d' },
+  { sky: ['#060a2e', '#141e5c', '#2a3a8c'], fog: 'rgba(18,26,84,', roadLight: '#363c5c', roadDark: '#2e3450', grassLight: '#10143a', grassDark: '#0c102e', rumbleLight: '#6a8cff', lane: '#ff9f2e' },
+];
+
+function buildGenerated(seed) {
+  return () => {
+    const rand = seededRandom(seed);
+    const pick = (arr) => arr[Math.floor(rand() * arr.length)];
+    const s = [];
+    addStraight(s, 22 + Math.floor(rand() * 10));
+    const sections = 9 + Math.floor(rand() * 3);
+    for (let i = 0; i < sections; i++) {
+      const kind = rand();
+      const dir = rand() < 0.5 ? -1 : 1;
+      const len = 26 + Math.floor(rand() * 18);
+      if (kind < 0.42) addCurve(s, len, dir * pick([CURVE.easy, CURVE.medium, CURVE.hard]), pick([HILL.none, HILL.low, -HILL.low, HILL.medium]));
+      else if (kind < 0.58) addHill(s, len, pick([HILL.medium, HILL.high, -HILL.medium]));
+      else if (kind < 0.72) addSCurves(s);
+      else if (kind < 0.86) addCurve(s, len + 6, dir * CURVE.hairpin, pick([HILL.none, HILL.low, -HILL.low]));
+      else addStraight(s, 18 + Math.floor(rand() * 10));
+    }
+    addCurve(s, 34, (rand() < 0.5 ? -1 : 1) * CURVE.medium, HILL.low);
+    addDownhillToEnd(s, 44 + Math.floor(rand() * 10));
+    return s;
+  };
+}
+
+function generatedTrack([id, name, tagline, billboard], i) {
+  const seed = 700001 + i * 104729;
+  const rand = seededRandom(seed ^ 0x9e3779b9);
+  const corners = CORNER_KINDS.map((kind, j) => `${CORNER_WORDS[Math.floor(rand() * CORNER_WORDS.length)]} ${kind}`);
+  const palette = THEME_PALETTES[i % THEME_PALETTES.length];
+  return {
+    id, name, tagline,
+    namedCorners: corners,
+    build: buildGenerated(seed),
+    seed,
+    theme: { ...palette, billboard, rumbleDark: '#f5f0ff' },
+  };
+}
+
 export const TRACKS = [
   {
     id: 'night-market',
@@ -229,7 +306,16 @@ export const TRACKS = [
       lane: '#ff7ab8',
     },
   },
+  ...GENERATED.map(generatedTrack),
 ];
+
+// Scale of the championship, in one place so screens and titles agree:
+// 20 circuits x 2 directions = 40 layouts, 128 named corners, a 20-round
+// cup, and gold/silver/bronze on every layout = 120 medals to collect.
+export const LAYOUTS = TRACKS.length * 2;
+export const NAMED_CORNERS = TRACKS.reduce((sum, t) => sum + t.namedCorners.length, 0);
+export const CUP_ROUNDS = TRACKS.length;
+export const TOTAL_MEDALS = LAYOUTS * 3;
 
 export function buildTrack(trackIndex, reverse = false) {
   const def = TRACKS[trackIndex % TRACKS.length];

@@ -42,7 +42,7 @@ export const ITEMS = {
 };
 
 // Roulette weights by position band: leaders get defence, the back of the
-// pack gets the fireworks. Rows are [1st-2nd, 3rd-5th, 6th-8th].
+// pack gets the fireworks. Rows are [1st-3rd, 4th-9th, 10th-16th].
 const WEIGHTS = {
   chili: [26, 30, 26],
   shield: [30, 20, 10],
@@ -53,7 +53,7 @@ const WEIGHTS = {
 };
 
 export function rollItem(position, rand = Math.random) {
-  const band = position <= 2 ? 0 : position <= 5 ? 1 : 2;
+  const band = position <= 3 ? 0 : position <= 9 ? 1 : 2;
   let total = 0;
   for (const id of Object.keys(ITEMS)) total += WEIGHTS[id][band];
   let pick = rand() * total;

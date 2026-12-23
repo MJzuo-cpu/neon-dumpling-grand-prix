@@ -35,7 +35,7 @@ function makeRacer(index, gridSlot, trackLength) {
     aggression: def.aggression,
     isPlayer: index === 0,
     // Grid: two columns behind the start line (near the end of the lap
-    // coordinate), player starts 6th for a proper fight through the pack.
+    // coordinate), player starts 11th for a proper fight through the pack.
     x: col === 0 ? -0.34 : 0.34,
     z: trackLength - behindLine,
     speed: 0,
@@ -70,9 +70,9 @@ function makeRacer(index, gridSlot, trackLength) {
 
 export function createRace({ trackIndex = 0, reverse = false, kartSprites, itemIcons, sound }) {
   const track = buildTrack(trackIndex, reverse);
-  // Grid order: rivals shuffled by skill, player in slot 7 (index 6) so
-  // the whole field is ahead to chase.
-  const gridOrder = [3, 1, 7, 2, 5, 4, 0, 6];
+  // Grid order: fifteen rivals shuffled by skill, player in slot 11
+  // (index 10) so most of the 16-kart field is ahead to chase.
+  const gridOrder = [15, 3, 1, 13, 7, 2, 11, 5, 14, 4, 0, 9, 6, 12, 8, 10];
   const racers = gridOrder.map((racerIndex, slot) => makeRacer(racerIndex, slot, track.length));
   const player = racers.find((r) => r.isPlayer);
   const state = {
@@ -474,7 +474,7 @@ function updateAi(state, racer, dt) {
     const shouldUse =
       racer.item === 'shield' || racer.item === 'magnet' ||
       (racer.item === 'rocket' && racer.position > 1) ||
-      (racer.item === 'slick' && racer.position < 8) ||
+      (racer.item === 'slick' && racer.position < 16) ||
       ((racer.item === 'chili' || racer.item === 'steamer') && Math.abs(segment.curve) < 3.4);
     if (shouldUse && Math.random() < 0.35 + racer.aggression * 0.6) {
       useItem(state, racer);

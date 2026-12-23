@@ -1,11 +1,11 @@
 // Neon Dumpling Grand Prix - boot, screens and input.
 //
 // Screens: title (over a live race backdrop), track select, how-to-play,
-// the race itself, results with a podium, and a three-track cup mode with
-// points. Keyboard drives; the mouse clicks menus. Everything renders on
+// the race itself, results with a podium, and a 20-round cup mode with
+// points and 120 layout medals. Keyboard drives; the mouse clicks menus.
 // one canvas from the game's own code - no assets, no network.
 
-import { TRACKS, trackOutline, buildTrack } from './tracks.js';
+import { TRACKS, trackOutline, buildTrack, LAYOUTS, NAMED_CORNERS, CUP_ROUNDS, TOTAL_MEDALS } from './tracks.js';
 import { RACERS, paintAllKarts } from './karts.js';
 import { ITEMS, paintAllItemIcons } from './items.js';
 import { SoundBank } from './audio.js';
@@ -19,7 +19,28 @@ const sound = new SoundBank();
 const kartSprites = paintAllKarts();
 const itemIcons = paintAllItemIcons();
 
-const CUP_POINTS = [15, 12, 10, 8, 6, 4, 2, 1];
+const CUP_POINTS = [25, 21, 18, 15, 13, 11, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
+
+// Medals: gold/silver/bronze for a top-3 finish on each of the 40 layouts
+// (120 to collect), kept in localStorage so the hunt survives reloads.
+const MEDAL_KEY = 'neon-dumpling-medals';
+function loadMedals() {
+  try { return JSON.parse(localStorage.getItem(MEDAL_KEY) || '{}'); } catch { return {}; }
+}
+const medals = loadMedals();
+function medalCount() {
+  return Object.values(medals).reduce((sum, tier) => sum + (4 - tier), 0);
+}
+function awardMedal(trackIndex, reverse, place) {
+  if (place > 3) return null;
+  const key = `${trackIndex}${reverse ? 'R' : 'F'}`;
+  if (!medals[key] || place < medals[key]) {
+    medals[key] = place;
+    try { localStorage.setItem(MEDAL_KEY, JSON.stringify(medals)); } catch { /* private mode */ }
+    return ['GOLD', 'SILVER', 'BRONZE'][place - 1];
+  }
+  return null;
+}
 
 const app = {
   screen: 'title',
@@ -138,7 +159,7 @@ function recordCupResult() {
 }
 
 function advanceAfterResults() {
-  if (app.cup && app.cup.round < TRACKS.length - 1) {
+  if (app.cup && app.cup.round < CUP_ROUNDS - 1) {
     app.cup.round += 1;
     newRace(app.cup.round, false);
   } else {
@@ -205,19 +226,25 @@ function drawTitle(dt) {
   ctx.fillText('Drift to fill the spice meter — then breathe fire', VIEW_W / 2, 268);
   ctx.fillStyle = '#9fe8ff';
   ctx.font = '700 22px "Trebuchet MS", Verdana, sans-serif';
-  ctx.fillText('3 tracks (+reverse) · 8 racers · 3 laps · items, shortcuts of nerve, cup mode', VIEW_W / 2, 302);
+  ctx.fillText(`${TRACKS.length} circuits ×2 = ${LAYOUTS} layouts · ${RACERS.length} racers · ${NAMED_CORNERS} named corners · ${CUP_ROUNDS}-round cup · ${TOTAL_MEDALS} medals`, VIEW_W / 2, 302);
+  ctx.fillStyle = '#ffd94d';
+  ctx.font = '800 20px "Trebuchet MS", Verdana, sans-serif';
+  ctx.fillText(`★ MEDALS ${medalCount()} / ${TOTAL_MEDALS} ★`, VIEW_W / 2, 334);
 
-  // The whole grid parades under the title.
+  // The whole 16-kart grid parades under the title, two rows of eight.
   RACERS.forEach((racer, i) => {
     const sprite = kartSprites[i];
-    const w = 148;
+    const row = Math.floor(i / 8);
+    const col = i % 8;
+    const w = row === 0 ? 104 : 132;
     const h = w * sprite.height / sprite.width;
-    const x = 118 + i * 150;
+    const x = 118 + col * 150 + (row === 0 ? 34 : 0);
+    const y = row === 0 ? 404 : 486;
     const bob = Math.sin(app.time * 5 + i * 1.3) * 4;
-    ctx.drawImage(sprite, x - w / 2, 468 - h / 2 + bob, w, h);
+    ctx.drawImage(sprite, x - w / 2, y - h / 2 + bob, w, h);
     ctx.fillStyle = '#ffffff';
-    ctx.font = '800 16px "Trebuchet MS", Verdana, sans-serif';
-    ctx.fillText(racer.name, x, 468 + h / 2 + 12);
+    ctx.font = '800 15px "Trebuchet MS", Verdana, sans-serif';
+    ctx.fillText(racer.name, x, y + h / 2 + 10);
   });
 
   button(VIEW_W / 2 - 330, 556, 300, 64, 'SINGLE RACE', () => { app.screen = 'select'; });
@@ -228,58 +255,73 @@ function drawTitle(dt) {
 function drawSelect() {
   const backdrop = backdropRace();
   renderer.drawWorld(backdrop);
-  dimOverlay(0.58);
-  bigTitle('CHOOSE YOUR CIRCUIT', VIEW_W / 2, 74, 54, '#ffd94d');
+  dimOverlay(0.62);
+  bigTitle('CHOOSE YOUR CIRCUIT', VIEW_W / 2, 52, 48, '#ffd94d');
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#9fe8ff';
+  ctx.font = '800 21px "Trebuchet MS", Verdana, sans-serif';
+  ctx.fillText(`${TRACKS.length} circuits ×2 directions = ${LAYOUTS} layouts · ${NAMED_CORNERS} named corners · ★ medals ${medalCount()}/${TOTAL_MEDALS}`, VIEW_W / 2, 92);
 
-  TRACKS.forEach((track, i) => {
-    const cardW = 372;
-    const cardH = 400;
-    const x = 62 + i * (cardW + 26);
-    const y = 132;
+  // Left: the featured circuit, big outline and its named corners.
+  const track = TRACKS[app.trackIndex];
+  const cardX = 48, cardY = 116, cardW = 520, cardH = 428;
+  ctx.fillStyle = 'rgba(58,22,110,0.94)';
+  ctx.beginPath(); ctx.roundRect(cardX, cardY, cardW, cardH, 20); ctx.fill();
+  ctx.strokeStyle = '#ffd94d'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.roundRect(cardX, cardY, cardW, cardH, 20); ctx.stroke();
+  const outline = trackOutline(buildTrack(app.trackIndex, app.reverse));
+  ctx.strokeStyle = '#ffd94d'; ctx.lineWidth = 8; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  outline.forEach((p, j) => {
+    const px = cardX + 44 + p.x * (cardW - 88);
+    const py = cardY + 30 + p.y * 210;
+    if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  });
+  ctx.closePath(); ctx.stroke();
+  ctx.fillStyle = '#ff4fa3';
+  ctx.beginPath();
+  ctx.arc(cardX + 44 + outline[0].x * (cardW - 88), cardY + 30 + outline[0].y * 210, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 32px "Trebuchet MS", Verdana, sans-serif';
+  wrapText(`${app.trackIndex + 1}. ${track.name}${app.reverse ? ' R' : ''}`, cardX + cardW / 2, cardY + 286, cardW - 40, 36);
+  ctx.fillStyle = '#cdbcf5';
+  ctx.font = '700 20px "Trebuchet MS", Verdana, sans-serif';
+  wrapText(track.tagline, cardX + cardW / 2, cardY + 338, cardW - 48, 25);
+  ctx.fillStyle = '#9fe8ff';
+  ctx.font = '700 16px "Trebuchet MS", Verdana, sans-serif';
+  wrapText(track.namedCorners.join(' · '), cardX + cardW / 2, cardY + 392, cardW - 40, 21);
+
+  // Right: all twenty circuits in a clickable grid, medal tier shown.
+  const gridX = 592, gridY = 116, cellW = 320, cellH = 37;
+  TRACKS.forEach((t, i) => {
+    const col = Math.floor(i / 10);
+    const row = i % 10;
+    const x = gridX + col * (cellW + 12);
+    const y = gridY + row * (cellH + 6);
     const selected = i === app.trackIndex;
-    ctx.fillStyle = selected ? 'rgba(58,22,110,0.94)' : 'rgba(18,8,42,0.88)';
-    ctx.beginPath();
-    ctx.roundRect(x, y, cardW, cardH, 20);
-    ctx.fill();
-    ctx.strokeStyle = selected ? '#ffd94d' : 'rgba(255,255,255,0.35)';
-    ctx.lineWidth = selected ? 5 : 2;
-    ctx.beginPath();
-    ctx.roundRect(x, y, cardW, cardH, 20);
-    ctx.stroke();
-
-    // Circuit outline.
-    const outline = trackOutline(buildTrack(i, app.reverse));
-    ctx.strokeStyle = selected ? '#ffd94d' : '#9fe8ff';
-    ctx.lineWidth = 7;
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    outline.forEach((p, j) => {
-      const px = x + 36 + p.x * (cardW - 72);
-      const py = y + 34 + p.y * 190;
-      if (j === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    });
-    ctx.closePath();
-    ctx.stroke();
-    const start = outline[0];
-    ctx.fillStyle = '#ff4fa3';
-    ctx.beginPath();
-    ctx.arc(x + 36 + start.x * (cardW - 72), y + 34 + start.y * 190, 9, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '900 29px "Trebuchet MS", Verdana, sans-serif';
-    wrapText(track.name + (app.reverse ? ' R' : ''), x + cardW / 2, y + 268, cardW - 36, 34);
-    ctx.fillStyle = '#cdbcf5';
-    ctx.font = '700 19px "Trebuchet MS", Verdana, sans-serif';
-    wrapText(track.tagline, x + cardW / 2, y + 330, cardW - 44, 24);
-    ctx.fillStyle = '#9fe8ff';
-    ctx.font = '700 15px "Trebuchet MS", Verdana, sans-serif';
-    ctx.fillText(track.namedCorners.join(' · '), x + cardW / 2, y + 374);
-
-    app.buttons.push({ x, y, w: cardW, h: cardH, action: () => { app.trackIndex = i; } });
+    ctx.fillStyle = selected ? 'rgba(255,217,77,0.92)' : 'rgba(18,8,42,0.88)';
+    ctx.beginPath(); ctx.roundRect(x, y, cellW, cellH, 14); ctx.fill();
+    ctx.strokeStyle = selected ? '#ffffff' : 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = selected ? 4 : 2;
+    ctx.beginPath(); ctx.roundRect(x, y, cellW, cellH, 14); ctx.stroke();
+    ctx.textAlign = 'left';
+    ctx.fillStyle = selected ? '#241842' : '#ffd94d';
+    ctx.font = '900 19px "Trebuchet MS", Verdana, sans-serif';
+    ctx.fillText(String(i + 1), x + 12, y + cellH / 2);
+    ctx.fillStyle = selected ? '#241842' : '#ffffff';
+    ctx.font = '900 17px "Trebuchet MS", Verdana, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(t.name, x + 48, y + cellH / 2);
+    const tier = medals[`${i}${app.reverse ? 'R' : 'F'}`];
+    if (tier) {
+      ctx.fillStyle = selected ? '#7a4a00' : '#ffd94d';
+      ctx.font = '900 17px "Trebuchet MS", Verdana, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('★', x + cellW - 12, y + cellH / 2);
+    }
+    app.buttons.push({ x, y, w: cellW, h: cellH, action: () => { app.trackIndex = i; } });
   });
 
   button(VIEW_W / 2 - 360, 566, 340, 60, app.reverse ? 'REVERSE (X)' : 'FORWARD (X)',
@@ -322,8 +364,9 @@ function drawHelp() {
     ['ITEMS', 'Drive through glowing ? boxes, then press SPACE. Leaders get shields'],
     ['', 'and slicks; the back of the pack gets rockets and triple steamers.'],
     ['DUMPLINGS', 'Golden dumplings charge your spice meter. Grab the racing line.'],
-    ['WIN', 'Three laps, eight racers. First across the line takes the dumpling.'],
-    ['CUP', 'All three circuits back to back, points for every place.'],
+    ['WIN', 'Three laps, sixteen racers. First across the line takes the dumpling.'],
+    ['CUP + MEDALS', `${CUP_ROUNDS} rounds across ${TRACKS.length} circuits, points for every place. Top-3 on any of`],
+    ['', `${LAYOUTS} layouts earns a medal — ${TOTAL_MEDALS} to collect.`],
   ];
   lines.forEach(([head, body], i) => {
     const y = 158 + i * 34;
@@ -387,6 +430,10 @@ function drawRace(dt) {
   }
   if (race.phase === 'finished' && app.time - race.finishedAt > 2.6) {
     recordCupResult();
+    if (!race.medalAwarded) {
+      race.medalAwarded = true;
+      race.newMedal = awardMedal(race.trackIndex, race.reverse, race.player.position);
+    }
     app.screen = 'results';
     app.resultsShownAt = app.time;
   }
@@ -400,7 +447,7 @@ function drawResults() {
 
   const sorted = updatePositions(race);
   const playerPlace = race.player.position;
-  const cupFinal = app.cup && app.cup.round >= TRACKS.length - 1;
+  const cupFinal = app.cup && app.cup.round >= CUP_ROUNDS - 1;
   let heading = playerPlace === 1 ? 'YOU WIN THE DUMPLING!' : `FINISHED ${playerPlace}${['st', 'nd', 'rd'][playerPlace - 1] || 'th'}`;
   if (cupFinal) {
     const champion = app.cup.points.indexOf(Math.max(...app.cup.points));
@@ -410,8 +457,8 @@ function drawResults() {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffffff';
   ctx.font = '800 23px "Trebuchet MS", Verdana, sans-serif';
-  const cupLabel = app.cup ? `Dumpling Cup · Race ${app.cup.round + 1} of ${TRACKS.length} · ` : '';
-  ctx.fillText(`${cupLabel}${race.track.def.name}${race.reverse ? ' R' : ''} · your time ${formatTime(race.player.finishTime)} · best lap ${formatTime(race.player.bestLap)} · ${race.player.dumplings} golden dumplings`, VIEW_W / 2, 104);
+  const cupLabel = app.cup ? `Dumpling Cup · Round ${app.cup.round + 1} of ${CUP_ROUNDS} · ` : '';
+  ctx.fillText(`${cupLabel}${race.track.def.name}${race.reverse ? ' R' : ''} · your time ${formatTime(race.player.finishTime)} · best lap ${formatTime(race.player.bestLap)} · ${race.player.dumplings} golden dumplings${race.newMedal ? ` · ★ ${race.newMedal} MEDAL (${medalCount()}/${TOTAL_MEDALS})` : ''}`, VIEW_W / 2, 104);
 
   // Podium: top three karts, winner raised.
   const podium = [sorted[1], sorted[0], sorted[2]];
@@ -439,30 +486,30 @@ function drawResults() {
   });
 
   // Full classification (or cup standings) under the podium.
-  const tableY = 478;
-  renderer.panel(240, tableY - 26, 800, 196, 0.78);
+  const tableY = 462;
+  renderer.panel(140, tableY - 26, 1000, 196, 0.78);
   const rows = app.cup
     ? RACERS.map((r, i) => ({ name: r.name, index: i, points: app.cup.points[i], wins: app.cup.wins[i] }))
         .sort((a, b) => b.points - a.points || b.wins - a.wins)
     : sorted.map((r) => ({ name: r.name, index: r.index, racer: r }));
   rows.forEach((row, i) => {
-    const col = i < 4 ? 0 : 1;
+    const col = Math.floor(i / 4);
     const line = i % 4;
-    const x = 282 + col * 400;
+    const x = 172 + col * 248;
     const y = tableY + 8 + line * 42;
     ctx.textAlign = 'left';
     ctx.fillStyle = row.index === 0 ? '#ffd94d' : '#ffffff';
-    ctx.font = '900 24px "Trebuchet MS", Verdana, sans-serif';
+    ctx.font = '900 20px "Trebuchet MS", Verdana, sans-serif';
     ctx.fillText(`${i + 1}. ${row.name}`, x, y);
     ctx.textAlign = 'right';
-    ctx.font = '700 22px "Trebuchet MS", Verdana, sans-serif';
+    ctx.font = '700 18px "Trebuchet MS", Verdana, sans-serif';
     if (app.cup) {
-      ctx.fillText(`${row.points} pts`, x + 330, y);
+      ctx.fillText(`${row.points} pts`, x + 228, y);
     } else if (row.racer.finished) {
-      ctx.fillText(formatTime(row.racer.finishTime), x + 330, y);
+      ctx.fillText(formatTime(row.racer.finishTime), x + 228, y);
     } else {
       const gap = (race.player.progress - row.racer.progress) / Math.max(1, row.racer.speed);
-      ctx.fillText('+' + gap.toFixed(1) + 's', x + 330, y);
+      ctx.fillText('+' + gap.toFixed(1) + 's', x + 228, y);
     }
   });
   if (app.cup) {
@@ -472,7 +519,7 @@ function drawResults() {
     ctx.fillText('CUP STANDINGS', VIEW_W / 2, tableY - 44);
   }
 
-  const nextLabel = app.cup && app.cup.round < TRACKS.length - 1
+  const nextLabel = app.cup && app.cup.round < CUP_ROUNDS - 1
     ? `NEXT: ${TRACKS[app.cup.round + 1].name.toUpperCase()} →`
     : 'BACK TO TITLE';
   button(VIEW_W / 2 - 230, 656, 460, 52, nextLabel, advanceAfterResults);
